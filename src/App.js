@@ -3,147 +3,264 @@ import React, { useState } from 'react';
 export default function TodoApp() {
   const [todos, setTodos] = useState([]);
   const [input, setInput] = useState('');
+  const [editingId, setEditingId] = useState(null);
+  const [editText, setEditText] = useState('');
 
   const addTodo = () => {
     if (input !== '') {
-      const newTodo = {
-        id: Date.now(),
-        text: input,
-        completed: false
-      };
-      setTodos([...todos, newTodo]);
+      setTodos([...todos, { id: Date.now(), text: input, completed: false }]);
       setInput('');
     }
   };
 
   const toggleComplete = (id) => {
-    const newTodos = todos.map(todo => {
-      if (todo.id === id) {
-        return { ...todo, completed: !todo.completed };
-      }
-      return todo;
-    });
-    setTodos(newTodos);
+    setTodos(todos.map(todo => 
+      todo.id === id ? { ...todo, completed: !todo.completed } : todo
+    ));
   };
 
   const deleteTodo = (id) => {
-    const newTodos = todos.filter(todo => todo.id !== id);
-    setTodos(newTodos);
+    setTodos(todos.filter(todo => todo.id !== id));
+  };
+
+  const startEdit = (id, text) => {
+    setEditingId(id);
+    setEditText(text);
+  };
+
+  const saveEdit = (id) => {
+    if (editText.trim()) {
+      setTodos(todos.map(todo => 
+        todo.id === id ? { ...todo, text: editText } : todo
+      ));
+      setEditingId(null);
+    }
   };
 
   return (
     <div style={{ 
-      maxWidth: '600px', 
-      margin: '50px auto', 
-      padding: '20px',
+      minHeight: '100vh',
+      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      padding: '50px 20px',
       fontFamily: 'Arial, sans-serif'
     }}>
-      <h1 style={{ textAlign: 'center', color: '#333' }}>My Todo List</h1>
-      
-      <div style={{ marginBottom: '20px' }}>
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyPress={(e) => {
-            if (e.key === 'Enter') {
-              addTodo();
-            }
-          }}
-          placeholder="Enter a new todo..."
-          style={{
-            width: '70%',
-            padding: '10px',
-            fontSize: '16px',
-            border: '1px solid #ddd',
-            borderRadius: '4px'
-          }}
-        />
-        <button
-          onClick={addTodo}
-          style={{
-            width: '28%',
-            marginLeft: '2%',
-            padding: '10px',
-            fontSize: '16px',
-            backgroundColor: '#4CAF50',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: 'pointer'
-          }}
-        >
-          Add
-        </button>
-      </div>
+      <div style={{
+        maxWidth: '650px',
+        margin: '0 auto',
+        backgroundColor: 'white',
+        borderRadius: '20px',
+        padding: '40px',
+        boxShadow: '0 20px 60px rgba(0,0,0,0.3)'
+      }}>
+        <h1 style={{ 
+          textAlign: 'center', 
+          color: '#667eea',
+          fontSize: '42px',
+          marginBottom: '30px',
+          fontWeight: 'bold'
+        }}>
+          📝 My Todo List
+        </h1>
+        
+        <div style={{ marginBottom: '30px', display: 'flex', gap: '10px' }}>
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyPress={(e) => e.key === 'Enter' && addTodo()}
+            placeholder="Add a new task..."
+            style={{
+              flex: 1,
+              padding: '15px 20px',
+              fontSize: '16px',
+              border: '2px solid #e5e5e5',
+              borderRadius: '12px',
+              outline: 'none'
+            }}
+          />
+          <button
+            onClick={addTodo}
+            style={{
+              padding: '15px 35px',
+              fontSize: '16px',
+              fontWeight: 'bold',
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              color: 'white',
+              border: 'none',
+              borderRadius: '12px',
+              cursor: 'pointer'
+            }}
+          >
+            Add
+          </button>
+        </div>
 
-      <div>
-        {todos.length === 0 ? (
-          <p style={{ textAlign: 'center', color: '#999' }}>No todos yet!</p>
-        ) : (
-          todos
-            .sort((a, b) => {
-              if (a.completed && !b.completed) return 1;
-              if (!a.completed && b.completed) return -1;
-              return 0;
-            })
-            .map(todo => (
-            <div
-              key={todo.id}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                padding: '10px',
-                marginBottom: '10px',
-                backgroundColor: '#f9f9f9',
-                borderRadius: '4px',
-                border: '1px solid #eee'
-              }}
-            >
-              <span
+        <div>
+          {todos.length === 0 ? (
+            <p style={{ textAlign: 'center', color: '#999', padding: '80px 20px', fontSize: '18px' }}>
+              No tasks yet. Add one above!
+            </p>
+          ) : (
+            todos
+              .sort((a, b) => a.completed - b.completed)
+              .map(todo => (
+              <div
+                key={todo.id}
                 style={{
-                  flex: 1,
-                  textDecoration: todo.completed ? 'line-through' : 'none',
-                  color: todo.completed ? '#999' : '#333'
+                  display: 'flex',
+                  alignItems: 'center',
+                  padding: '18px',
+                  marginBottom: '12px',
+                  backgroundColor: todo.completed ? '#f5f5f5' : '#fafafa',
+                  borderRadius: '12px',
+                  border: '2px solid #f0f0f0'
                 }}
               >
-                {todo.text}
-              </span>
-              <button
-                onClick={() => toggleComplete(todo.id)}
-                style={{
-                  padding: '5px 15px',
-                  marginRight: '10px',
-                  backgroundColor: todo.completed ? '#4CAF50' : '#ddd',
-                  color: todo.completed ? 'white' : '#333',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer'
-                }}
-              >
-                OK
-              </button>
-              <button
-                onClick={() => deleteTodo(todo.id)}
-                style={{
-                  padding: '5px 15px',
-                  backgroundColor: '#f44336',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer'
-                }}
-              >
-                Delete
-              </button>
-            </div>
-          ))
-        )}
-      </div>
+                {editingId === todo.id ? (
+                  <>
+                    <input
+                      type="text"
+                      value={editText}
+                      onChange={(e) => setEditText(e.target.value)}
+                      onKeyPress={(e) => e.key === 'Enter' && saveEdit(todo.id)}
+                      style={{
+                        flex: 1,
+                        padding: '12px 15px',
+                        fontSize: '16px',
+                        border: '2px solid #667eea',
+                        borderRadius: '8px',
+                        marginRight: '10px',
+                        outline: 'none'
+                      }}
+                      autoFocus
+                    />
+                    <button
+                      onClick={() => saveEdit(todo.id)}
+                      style={{
+                        padding: '10px 20px',
+                        marginRight: '8px',
+                        backgroundColor: '#4CAF50',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        fontWeight: 'bold',
+                        fontSize: '14px'
+                      }}
+                    >
+                      Save
+                    </button>
+                    <button
+                      onClick={() => setEditingId(null)}
+                      style={{
+                        padding: '10px 20px',
+                        backgroundColor: '#999',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        fontWeight: 'bold',
+                        fontSize: '14px'
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <span
+                      style={{
+                        flex: 1,
+                        fontSize: '16px',
+                        textDecoration: todo.completed ? 'line-through' : 'none',
+                        color: todo.completed ? '#aaa' : '#333',
+                        fontWeight: '500'
+                      }}
+                    >
+                      {todo.text}
+                    </span>
+                    <button
+                      onClick={() => toggleComplete(todo.id)}
+                      style={{
+                        padding: '10px 18px',
+                        marginRight: '8px',
+                        backgroundColor: todo.completed ? '#4CAF50' : '#e8e8e8',
+                        color: todo.completed ? 'white' : '#666',
+                        border: 'none',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        fontWeight: 'bold',
+                        fontSize: '14px'
+                      }}
+                    >
+                      {todo.completed ? '✓' : 'OK'}
+                    </button>
+                    <button
+                      onClick={() => startEdit(todo.id, todo.text)}
+                      style={{
+                        padding: '10px 18px',
+                        marginRight: '8px',
+                        backgroundColor: '#2196F3',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        fontWeight: 'bold',
+                        fontSize: '14px'
+                      }}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => deleteTodo(todo.id)}
+                      style={{
+                        padding: '10px 18px',
+                        backgroundColor: '#ff5252',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        fontWeight: 'bold',
+                        fontSize: '14px'
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </>
+                )}
+              </div>
+            ))
+          )}
+        </div>
 
-      <p style={{ textAlign: 'center', marginTop: '20px', color: '#666' }}>
-        Total: {todos.length} | Completed: {todos.filter(t => t.completed).length}
-      </p>
+        <div style={{
+          borderTop: '2px solid #f0f0f0',
+          marginTop: '30px',
+          paddingTop: '25px',
+          display: 'flex',
+          justifyContent: 'space-around',
+          textAlign: 'center'
+        }}>
+          <div>
+            <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#667eea', margin: '0 0 8px 0' }}>
+              {todos.length}
+            </p>
+            <p style={{ fontSize: '14px', color: '#999', margin: 0 }}>Total</p>
+          </div>
+          <div>
+            <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#4CAF50', margin: '0 0 8px 0' }}>
+              {todos.filter(t => t.completed).length}
+            </p>
+            <p style={{ fontSize: '14px', color: '#999', margin: 0 }}>Completed</p>
+          </div>
+          <div>
+            <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ff5252', margin: '0 0 8px 0' }}>
+              {todos.filter(t => !t.completed).length}
+            </p>
+            <p style={{ fontSize: '14px', color: '#999', margin: 0 }}>Remaining</p>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
